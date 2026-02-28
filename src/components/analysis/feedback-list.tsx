@@ -1,11 +1,17 @@
 import { cn } from "@/lib/utils";
 import { AlertTriangle, CheckCircle, Info, X, Zap, Shield, Lightbulb, Star } from "lucide-react";
 
+/** Represents a single piece of AI-generated feedback on a resume section. */
 export interface FeedbackItem {
+  /** Unique identifier for the feedback item (used as React `key`). */
   id: string;
+  /** Severity category – controls icon and colour scheme. */
   type: "error" | "warning" | "info" | "success";
+  /** Short headline for the feedback point. */
   title: string;
+  /** Detailed explanation or recommended action for the user. */
   description: string;
+  /** Urgency level used to sort items – high priority items appear first. */
   priority: "high" | "medium" | "low";
 }
 
@@ -54,19 +60,30 @@ const colorMap = {
 
 const priorityOrder = { high: 0, medium: 1, low: 2 };
 
+/**
+ * Maps each feedback type to the Tailwind colour class used for the
+ * animated status dot rendered at the bottom of each feedback card.
+ */
+const dotColorMap: Record<FeedbackItem["type"], string> = {
+  error: "bg-destructive",
+  warning: "bg-secondary",
+  info: "bg-primary",
+  success: "bg-primary",
+};
+
 const priorityConfig = {
-  high: { 
-    label: "High Priority", 
+  high: {
+    label: "High Priority",
     bg: "bg-destructive/20 text-destructive border-destructive/30",
     icon: Zap
   },
-  medium: { 
-    label: "Medium Priority", 
+  medium: {
+    label: "Medium Priority",
     bg: "bg-secondary/20 text-secondary border-secondary/30",
     icon: Shield
   },
-  low: { 
-    label: "Low Priority", 
+  low: {
+    label: "Low Priority",
     bg: "bg-primary/20 text-primary border-primary/30",
     icon: Star
   }
@@ -85,13 +102,13 @@ export const FeedbackList = ({ items, className }: FeedbackListProps) => {
           Actionable Feedback
         </h3>
       </div>
-      
+
       {sortedItems.map((item, index) => {
         const Icon = iconMap[item.type];
         const colors = colorMap[item.type];
         const priority = priorityConfig[item.priority];
         const PriorityIcon = priority.icon;
-        
+
         return (
           <div
             key={item.id}
@@ -111,7 +128,7 @@ export const FeedbackList = ({ items, className }: FeedbackListProps) => {
                 <Icon className="w-full h-full" />
               </div>
             </div>
-            
+
             <div className="relative z-10">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-4">
@@ -128,7 +145,7 @@ export const FeedbackList = ({ items, className }: FeedbackListProps) => {
                     </h4>
                   </div>
                 </div>
-                
+
                 <div className={cn(
                   "flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold",
                   priority.bg
@@ -137,18 +154,16 @@ export const FeedbackList = ({ items, className }: FeedbackListProps) => {
                   {priority.label}
                 </div>
               </div>
-              
+
               <p className={cn("text-sm leading-relaxed text-muted-foreground mb-4")}>
                 {item.description}
               </p>
-              
+
               {/* Action indicator */}
               <div className="flex items-center gap-3">
                 <div className={cn(
                   "w-2 h-2 rounded-full animate-subtle-pulse",
-                  item.type === "error" ? "bg-destructive" :
-                  item.type === "warning" ? "bg-secondary" :
-                  item.type === "info" ? "bg-primary" : "bg-primary"
+                  dotColorMap[item.type]
                 )} />
                 <span className="text-sm text-foreground font-medium">
                   {item.type === "success" ? "Great job!" : "Action needed"}
@@ -158,14 +173,14 @@ export const FeedbackList = ({ items, className }: FeedbackListProps) => {
           </div>
         );
       })}
-      
+
       {items.length === 0 && (
         <div className="text-center py-20 relative">
           {/* Premium celebration background */}
           <div className="absolute inset-0 flex items-center justify-center opacity-8">
             <div className="w-32 h-32 bg-primary/10 rounded-full blur-3xl animate-gentle-float"></div>
           </div>
-          
+
           <div className="relative z-10">
             <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-primary rounded-full mb-8 shadow-glow">
               <CheckCircle className="h-12 w-12 text-primary-foreground animate-subtle-pulse" />
